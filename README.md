@@ -12,6 +12,8 @@ assistant like Claude live answers to everyday questions:
 They're free to use at `https://mcp.baldwinsung.com`, or you can run your own.
 Every data source is free and public. [SOURCES.md](SOURCES.md) lists them all.
 
+<img src="screenshots/mcp-servers.png" width="560" alt="weather_forecast MCP call for Chicago (abridged)">
+
 ## Quick start
 
 Add them to Claude Code:
