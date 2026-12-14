@@ -288,7 +288,7 @@ func trim(s string, n int) string {
 func tools(a *api) []mcp.Tool {
 	locProps := func() map[string]any {
 		return map[string]any{
-			"place":     mcp.Prop("string", `City or place name, optionally with region/country: "Scarsdale", "Portland, OR", "Paris, France"`),
+			"place":     mcp.Prop("string", `City or place name, optionally with region/country: "New York", "Portland, OR", "Paris, France"`),
 			"latitude":  mcp.Prop("number", "Latitude in decimal degrees (use with longitude instead of place, e.g. from GPS)"),
 			"longitude": mcp.Prop("number", "Longitude in decimal degrees"),
 		}
