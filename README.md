@@ -1,4 +1,13 @@
-# mcp-servers
+<p align="center">
+  <img src="screenshots/banner.png" alt="mcp-servers: Live answers for your AI assistant." width="100%">
+</p>
+
+<p align="center">
+  <img alt="Go" src="https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-server-6f42c1">
+  <img alt="Free to try" src="https://img.shields.io/badge/free-to%20try-2ea043">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8957e5"></a>
+</p>
 
 Three small [MCP](https://modelcontextprotocol.io) servers that give an AI
 assistant like Claude live answers to everyday questions:
