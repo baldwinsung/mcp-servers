@@ -1,5 +1,5 @@
 // Command mcp-weather: weather forecasts and US weather alerts as MCP tools
-// (mcp.baldwinsung.com/weather). Forecasts and place search from Open-Meteo
+// (run locally over stdio). Forecasts and place search from Open-Meteo
 // (CC BY 4.0, no key), alerts from the US National Weather Service.
 package main
 
@@ -329,7 +329,7 @@ func tools(a *api) []mcp.Tool {
 func main() {
 	a := newAPI(egress.New(mcp.PublicMode()))
 	mcp.Run(&mcp.Server{
-		Name: "weather", Version: "1.0.0", Tools: tools(a),
+		Name: "weather", Version: "1.1.0", Tools: tools(a),
 		Instructions: "Weather forecasts worldwide (Open-Meteo) and US weather alerts (NWS) by place name or coordinates. The server can't locate the user; ask for a place.",
 	}, "127.0.0.1:9102")
 }

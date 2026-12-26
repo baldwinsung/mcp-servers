@@ -5,7 +5,6 @@
 <p align="center">
   <img alt="Go" src="https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white">
   <img alt="MCP" src="https://img.shields.io/badge/MCP-server-6f42c1">
-  <img alt="Free to try" src="https://img.shields.io/badge/free-to%20try-2ea043">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8957e5"></a>
 </p>
 
@@ -18,31 +17,31 @@ assistant like Claude live answers to everyday questions:
 | **cloudstatus** | "Is Outlook down?" · "Is anything having an outage right now?" | `service_status`, `current_outages`, `list_services` |
 | **ixstatus** | "Is NYIIX having problems?" · "Which internet exchanges are in Frankfurt?" | `ix_status`, `find_ix` |
 
-They're free to use at `https://mcp.baldwinsung.com`, or you can run your own.
+They run on your own machine: your MCP client starts them when it needs them.
 Every data source is free and public. [SOURCES.md](SOURCES.md) lists them all.
 
 <img src="screenshots/mcp-servers.png" width="560" alt="weather_forecast MCP call for Chicago (abridged)">
 
 ## Quick start
 
-Add them to Claude Code:
+macOS or Linux:
 
 ```bash
-claude mcp add --transport http weather     https://mcp.baldwinsung.com/weather
-claude mcp add --transport http cloudstatus https://mcp.baldwinsung.com/cloudstatus
-claude mcp add --transport http ixstatus    https://mcp.baldwinsung.com/ixstatus
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/mcp-servers/main/install.sh | sh
 ```
 
-For Claude Desktop, claude.ai or another client, add a custom connector with
-one of those URLs.
+This installs the three servers and
+[onlinepresence](https://github.com/baldwinsung/online-presence) into
+`~/.local/bin` and, if you have Claude Code, registers them. No account, token,
+limit or background process.
 
-**Free use:** 50 tool calls per IP address, shared across all three servers.
-For more, request a free personal token at
-[mcp.baldwinsung.com/request](https://mcp.baldwinsung.com/request). After approval it's shown
-on your request's status page and emailed to you.
+For Claude Desktop or another local MCP client, add the command
+`~/.local/bin/mcp-weather stdio` (and likewise for the others).
 
-[GETTING_STARTED.md](GETTING_STARTED.md) has the rest: using a token,
-building and running your own copies, example calls and troubleshooting.
+[GETTING_STARTED.md](GETTING_STARTED.md) has the rest: building from source,
+example calls and troubleshooting.
+
+The hosted copies at `mcp.baldwinsung.com` were retired in December 2026.
 
 ## Good to know
 
@@ -59,16 +58,15 @@ building and running your own copies, example calls and troubleshooting.
 
 ## How it works
 
-Each server is a single Go binary using only the standard library. It
-speaks MCP over HTTP (Streamable HTTP, stateless) and listens on
-`127.0.0.1` only. The hosted copies sit behind a separate gateway that
-handles TLS, the free allowance, tokens and rate limits.
+Each server is a single Go binary using only the standard library. It speaks
+MCP over stdio (`mcp-weather stdio`), or over Streamable HTTP on `127.0.0.1`
+when started without arguments.
 
 | Directory | What's in it |
 |---|---|
 | `cmd/mcp-weather`, `cmd/mcp-cloudstatus`, `cmd/mcp-ixstatus` | One server each |
-| `internal/mcp` | The shared MCP layer: JSON-RPC, HTTP handling, a per-tool cache, a limit of 8 concurrent calls |
-| `internal/egress` | The one HTTP client for all outbound calls: 25 s timeout, 8 MiB response cap. With `MCP_PUBLIC=1` it refuses private and reserved addresses, because ixstatus follows URLs taken from PeeringDB |
+| `internal/mcp` | The shared MCP layer: JSON-RPC, stdio and HTTP, a per-tool cache, a limit of 8 concurrent calls |
+| `internal/egress` | The one HTTP client for all outbound calls: 25 s timeout, 8 MiB response cap. In stdio mode (unless a proxy is set) and with `MCP_PUBLIC=1` it refuses private and reserved addresses, because ixstatus follows URLs taken from PeeringDB |
 | `internal/textutil` | HTML to plain text |
 | `deploy/` | Hardened systemd units (throwaway user, 128 MB memory cap) |
 

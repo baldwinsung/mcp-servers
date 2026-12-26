@@ -1,6 +1,5 @@
-// Package mcp is a small MCP server over Streamable HTTP (stateless, POST
-// only, one JSON response per request), shared by the servers in cmd/. They
-// run on loopback behind mcp-gateway, which does TLS, limits and tokens.
+// Package mcp is a small MCP server over stdio or Streamable HTTP (stateless,
+// POST only, one JSON response per request), shared by the servers in cmd/.
 package mcp
 
 import (

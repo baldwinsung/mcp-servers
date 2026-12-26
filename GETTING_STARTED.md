@@ -1,62 +1,22 @@
 # Getting started
 
 Three MCP servers: **weather**, **cloudstatus** (is Outlook, Slack, GitHub or
-AWS down?) and **ixstatus** (internet exchanges, like NYIIX or DE-CIX).
-You can use the hosted copies right away, or build and run your own.
+AWS down?) and **ixstatus** (internet exchanges, like NYIIX or DE-CIX). They
+run on your own machine.
 
-## 1. Use the hosted servers (no install)
-
-The servers are live at `https://mcp.baldwinsung.com`. You get **50 free tool
-calls per IP address**, shared across all three servers. For more, request a
-free personal token at
-[mcp.baldwinsung.com/request](https://mcp.baldwinsung.com/request). Once it's
-approved, the token is shown on your request's status page and emailed to
-you. Keep the email: the token can't be shown again.
-
-### Claude Code
+## 1. Install
 
 ```bash
-claude mcp add --transport http weather     https://mcp.baldwinsung.com/weather
-claude mcp add --transport http cloudstatus https://mcp.baldwinsung.com/cloudstatus
-claude mcp add --transport http ixstatus    https://mcp.baldwinsung.com/ixstatus
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/mcp-servers/main/install.sh | sh
 ```
 
-Then ask things like *"What's the weather in Portland, OR this weekend?"*,
-*"Is Outlook down?"* or *"Is NYIIX having problems?"*.
+Then ask Claude Code things like *"What's the weather in Portland, OR this
+weekend?"*, *"Is Outlook down?"* or *"Is NYIIX having problems?"*.
 
-### Using a token
+To remove one: `claude mcp remove --scope user weather`, then delete
+`~/.local/bin/mcp-weather`.
 
-In Claude Code, send it as a header:
-
-```bash
-claude mcp add --transport http weather https://mcp.baldwinsung.com/weather \
-  --header "Authorization: Bearer YOUR_TOKEN"
-```
-
-### Claude Desktop, claude.ai and other clients
-
-Add a custom (remote) connector with one of these URLs:
-
-```text
-https://mcp.baldwinsung.com/weather
-https://mcp.baldwinsung.com/cloudstatus
-https://mcp.baldwinsung.com/ixstatus
-```
-
-If your client can't send headers, put the token in the path instead:
-`https://mcp.baldwinsung.com/weather/t/YOUR_TOKEN`.
-
-### Try it with curl
-
-```bash
-curl -s https://mcp.baldwinsung.com/cloudstatus \
-  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"service_status","arguments":{"service":"outlook"}}}'
-```
-
-Each `tools/call` counts toward the free 50. `tools/list` is free.
-
-## 2. Run your own
+## 2. Build from source
 
 You need Go 1.26 or newer and git.
 
@@ -64,11 +24,13 @@ You need Go 1.26 or newer and git.
 git clone https://github.com/baldwinsung/mcp-servers.git
 cd mcp-servers
 go test ./...                      # offline, no network needed
-CGO_ENABLED=0 go build -o bin/ ./cmd/...
-ls bin/                            # mcp-cloudstatus  mcp-ixstatus  mcp-weather
+CGO_ENABLED=0 go build -o ~/.local/bin/ ./cmd/...
+claude mcp add --scope user weather -- ~/.local/bin/mcp-weather stdio
 ```
 
-Start all three, one per terminal or in the background:
+### Over HTTP instead
+
+Started without arguments, a server listens on loopback:
 
 ```bash
 MCP_PUBLIC=1 MCP_LISTEN_ADDR=127.0.0.1:9102 bin/mcp-weather &
@@ -97,7 +59,7 @@ Stop them with `kill %1 %2 %3`, or `pkill -f bin/mcp-`.
 | Variable | Meaning |
 |---|---|
 | `MCP_LISTEN_ADDR` | Address to listen on. Defaults: weather `127.0.0.1:9102`, cloudstatus `127.0.0.1:9103`, ixstatus `127.0.0.1:9104` |
-| `MCP_PUBLIC=1` | Blocks requests to private and reserved IP addresses. Use it on anything reachable from the internet. It also ignores `HTTPS_PROXY`, so leave it unset if your machine can only reach the internet through a proxy |
+| `MCP_PUBLIC=1` | Blocks requests to private and reserved IP addresses, and ignores `HTTPS_PROXY`. Use it on anything reachable from the internet. In stdio mode it is on by default, unless `HTTPS_PROXY` is set |
 | `PEERINGDB_API_KEY` | Optional, for ixstatus. PeeringDB allows anonymous clients about one large query an hour; a key from a free [PeeringDB](https://www.peeringdb.com) account lifts that |
 
 The servers have no authentication of their own and listen on loopback.
@@ -126,8 +88,7 @@ sudo systemctl restart mcp-ixstatus
 
 ## 3. Example calls
 
-Swap the port for whichever server you're calling. Against the hosted copy,
-use `https://mcp.baldwinsung.com/<name>` instead.
+These use the HTTP mode. Swap the port for whichever server you're calling.
 
 ```bash
 mcp() { curl -s "$1" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
@@ -163,8 +124,7 @@ curl -s http://127.0.0.1:9103/ -H 'Content-Type: application/json' \
 | `connection refused` | The server isn't running, or is on another port. Check `MCP_LISTEN_ADDR` and the `curl .../healthz` output |
 | Every upstream call fails with a dial error | You're behind a proxy with `MCP_PUBLIC=1` set. Unset it for local use |
 | ixstatus says PeeringDB is rate-limiting | Wait an hour, or set `PEERINGDB_API_KEY` |
-| Hosted server says the free calls are used up | Request a free token at [mcp.baldwinsung.com/request](https://mcp.baldwinsung.com/request) |
-| Lost your token | It can't be recovered. Look for the approval email, or request a new one |
+| Claude Code can't find a server | Re-run the installer, then `claude mcp list` |
 | `go: go.mod requires go >= 1.26` | Install Go 1.26+, or run with `GOTOOLCHAIN=go1.26.11` |
 
 See [README.md](README.md) for how the servers work and

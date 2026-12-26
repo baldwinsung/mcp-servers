@@ -1,5 +1,5 @@
 // Command mcp-ixstatus: internet exchange (IX) lookups and health signals
-// (mcp.baldwinsung.com/ixstatus). Directory data from PeeringDB; health from
+// (run locally over stdio). Directory data from PeeringDB; health from
 // the exchange's own status dashboard when it is an Atlassian Statuspage,
 // otherwise whether its dashboard, website and traffic-stats pages answer.
 // Those URLs come from PeeringDB (third-party data), so in public mode every
@@ -569,7 +569,7 @@ func main() {
 	a := &app{c: egress.New(mcp.PublicMode()), pc: pc, pdb: "https://www.peeringdb.com/api", now: time.Now,
 		checkTO: 8 * time.Second, details: map[int]cachedDetail{}}
 	mcp.Run(&mcp.Server{
-		Name: "ixstatus", Version: "1.0.0", Tools: tools(a), Timeout: 40 * time.Second,
+		Name: "ixstatus", Version: "1.1.0", Tools: tools(a), Timeout: 40 * time.Second,
 		Instructions: "Internet exchange (IX) directory and health signals from PeeringDB and each exchange's own pages.",
 	}, "127.0.0.1:9104")
 }

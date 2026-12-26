@@ -19,8 +19,8 @@ import (
 	"time"
 )
 
-// UserAgent identifies the hosted servers to upstream APIs (NWS asks for one).
-const UserAgent = "mcp.baldwinsung.com/1.0 (+https://mcp.baldwinsung.com)"
+// UserAgent identifies these servers to upstream APIs (NWS asks for one).
+const UserAgent = "mcp-servers/1.1 (+https://github.com/baldwinsung/mcp-servers)"
 
 // MaxBody caps a response body.
 const MaxBody = 8 << 20

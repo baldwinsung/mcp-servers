@@ -1,5 +1,5 @@
 // Command mcp-cloudstatus: is a cloud app or provider having an outage?
-// (mcp.baldwinsung.com/cloudstatus). Reads each provider's own public status
+// (run locally over stdio). Reads each provider's own public status
 // feed: Atlassian Statuspage JSON for most, plus Slack's API, Microsoft's
 // status.cloud.microsoft feeds, Azure's RSS, Google's incidents.json and the
 // AWS Health Dashboard. Fixed URLs only, nothing taken from the caller.
@@ -117,7 +117,7 @@ func tools(a *app) []mcp.Tool {
 func main() {
 	a := &app{f: &fetcher{c: egress.New(mcp.PublicMode()), now: time.Now}, svcs: registry()}
 	mcp.Run(&mcp.Server{
-		Name: "cloudstatus", Version: "1.0.0", Tools: tools(a), Timeout: 40 * time.Second,
+		Name: "cloudstatus", Version: "1.1.0", Tools: tools(a), Timeout: 40 * time.Second,
 		Instructions: "Outage and incident status for cloud apps and providers (Microsoft 365/Outlook, Google Workspace, AWS, Azure, Slack, GitHub, Zoom and more), read from each provider's public status page.",
 	}, "127.0.0.1:9103")
 }
